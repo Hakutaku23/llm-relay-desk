@@ -1,5 +1,7 @@
 # LLM Relay Desk
 
+Current release: `6.0.0`
+
 本地 LLM API 转发、提示词管理、Web 实时监视与原生桌面字幕浮层工具。
 
 它可以把 Ollama 或 OpenAI 兼容上游包装成本地 API，并在不阻塞调用方的前提下，把模型响应复制到 Web 监视器和桌面字幕浮层。
@@ -416,3 +418,20 @@ data/prompts.json
 发布前必须在 `frontend/` 中运行 `npm ci` 和 `npm run build`。发布产物必须包含生成的
 `frontend/dist/` 目录，FastAPI 才能在 `/ui/` 提供 Vue 管理界面。源代码仓库可以忽略该目录；
 未包含生产构建时，后端和旧版界面仍可运行，而 `/ui/` 会返回明确的未构建诊断响应。
+
+最终用户运行 `python app.py` 时不需要 Node.js 或 npm。最小发布目录必须包含：
+
+- `app.py`
+- `requirements.txt`
+- `llm_relay_desk/`
+- `static/`
+- `monitor/`
+- 预先构建的 `frontend/dist/`，其中包含 `index.html` 和带哈希文件名的 `assets/`
+
+发布目录不得包含 `frontend/node_modules/`、前端测试/覆盖率/Playwright 输出、`.env`、
+运行时配置或密钥、调试日志、开发者测试数据、`.agents/`、Python/pytest 缓存或
+`tools/mock_upstream/`。可在打包目录上运行以下命令验证内容：
+
+```powershell
+conda run -n ollama python -m tools.release_package <package-directory>
+```

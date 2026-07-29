@@ -25,6 +25,35 @@ test('Vue, legacy, and monitor routes remain local and reachable', async ({ page
   await page.goto('/ui/')
   await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
   await expect(page.getByText('Relay healthy')).toBeVisible()
+  const assetPaths = await page
+    .locator('script[src], link[rel="stylesheet"]')
+    .evaluateAll((elements) =>
+      elements
+        .map((element) => element.getAttribute('src') ?? element.getAttribute('href'))
+        .filter((value): value is string => value !== null),
+    )
+  expect(assetPaths).toEqual(
+    expect.arrayContaining([
+      expect.stringMatching(/^\/ui\/assets\/index-[A-Za-z0-9_-]+\.js$/),
+      expect.stringMatching(/^\/ui\/assets\/index-[A-Za-z0-9_-]+\.css$/),
+    ]),
+  )
+  for (const assetPath of assetPaths) {
+    const asset = await page.request.get(assetPath)
+    expect(asset.ok()).toBe(true)
+  }
+
+  const missingAsset = await page.request.get('/ui/assets/missing-release-asset.js')
+  expect(missingAsset.status()).toBe(404)
+  for (const apiPath of [
+    '/admin/not-a-route',
+    '/v1/not-a-route',
+    '/api/not-a-route',
+    '/ws/not-a-route',
+  ]) {
+    const response = await page.request.get(apiPath)
+    expect(response.status()).toBe(404)
+  }
 
   await page.goto('/ui/missing-view')
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
