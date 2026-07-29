@@ -29,7 +29,10 @@ export function resolveInitialLocale(
   return localeFromBrowser(browserLanguage)
 }
 
-export function persistLocale(locale: SupportedLocale, storage: LocaleStorage = globalThis.localStorage) {
+export function persistLocale(
+  locale: SupportedLocale,
+  storage: LocaleStorage = globalThis.localStorage,
+) {
   try {
     storage.setItem(LOCALE_STORAGE_KEY, locale)
   } catch {

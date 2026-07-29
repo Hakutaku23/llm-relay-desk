@@ -1,12 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import {
-  clearDebugLogs,
-  deleteDebugLog,
-  getDebugLog,
-  listDebugLogs,
-} from '@/api/diagnostics'
+import { clearDebugLogs, deleteDebugLog, getDebugLog, listDebugLogs } from '@/api/diagnostics'
 import DebugLogDetail from '@/components/DebugLogDetail.vue'
 import type { DebugLogStatus } from '@/types/monitor'
 
@@ -97,8 +92,12 @@ onMounted(load)
         <h1>{{ t('debugLogs.title') }}</h1>
       </div>
       <div class="button-row">
-        <button type="button" :disabled="loading" @click="load">{{ t('debugLogs.refresh') }}</button>
-        <button type="button" :disabled="busy || !status?.logs.length" @click="clear">{{ t('debugLogs.clear') }}</button>
+        <button type="button" :disabled="loading" @click="load">
+          {{ t('debugLogs.refresh') }}
+        </button>
+        <button type="button" :disabled="busy || !status?.logs.length" @click="clear">
+          {{ t('debugLogs.clear') }}
+        </button>
       </div>
     </header>
     <p v-if="loading" role="status">{{ t('debugLogs.loading') }}</p>

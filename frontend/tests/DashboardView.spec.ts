@@ -34,7 +34,10 @@ describe('DashboardView', () => {
 
   it('shows the health loading state', () => {
     const pending = deferredResponse()
-    vi.stubGlobal('fetch', vi.fn(() => pending.promise))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => pending.promise),
+    )
     const wrapper = mountDashboard()
     expect(wrapper.text()).toContain('Checking relay')
   })
@@ -69,7 +72,10 @@ describe('DashboardView', () => {
     ['en-US', 'Malformed health response', 'The relay returned an invalid health response.'],
     ['zh-CN', '健康响应格式错误', '中继返回了无效的健康状态响应。'],
   ] as const)('renders a malformed-response state in %s', async (locale, title, body) => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ status: 'ok' }))))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(new Response(JSON.stringify({ status: 'ok' }))),
+    )
     const wrapper = mountDashboard(locale)
     await flushPromises()
     expect(wrapper.text()).toContain(title)

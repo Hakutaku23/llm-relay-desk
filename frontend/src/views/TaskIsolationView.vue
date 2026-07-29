@@ -73,17 +73,38 @@ onMounted(load)
       <section class="form-section">
         <h2>{{ t('taskIsolation.mode') }}</h2>
         <div class="form-grid">
-          <label class="check"><input v-model="config.promptEnabled" type="checkbox">{{ t('taskIsolation.promptEnabled') }}</label>
-          <label>{{ t('taskIsolation.injectionMode') }}
+          <label class="check"
+            ><input v-model="config.promptEnabled" type="checkbox" />{{
+              t('taskIsolation.promptEnabled')
+            }}</label
+          >
+          <label
+            >{{ t('taskIsolation.injectionMode') }}
             <select v-model="config.injectionMode">
               <option value="normal">{{ t('taskIsolation.normal') }}</option>
               <option value="bannerlord">{{ t('taskIsolation.bannerlord') }}</option>
             </select>
           </label>
-          <label class="check"><input v-model="config.playerFriendly" type="checkbox">{{ t('taskIsolation.master') }}</label>
-          <label class="check"><input v-model="config.playerDialogue" type="checkbox">{{ t('taskIsolation.playerDialogue') }}</label>
-          <label class="check"><input v-model="config.actionDialogue" type="checkbox">{{ t('taskIsolation.actionDialogue') }}</label>
-          <label class="check"><input v-model="config.npcDialogue" type="checkbox">{{ t('taskIsolation.npcDialogue') }}</label>
+          <label class="check"
+            ><input v-model="config.playerFriendly" type="checkbox" />{{
+              t('taskIsolation.master')
+            }}</label
+          >
+          <label class="check"
+            ><input v-model="config.playerDialogue" type="checkbox" />{{
+              t('taskIsolation.playerDialogue')
+            }}</label
+          >
+          <label class="check"
+            ><input v-model="config.actionDialogue" type="checkbox" />{{
+              t('taskIsolation.actionDialogue')
+            }}</label
+          >
+          <label class="check"
+            ><input v-model="config.npcDialogue" type="checkbox" />{{
+              t('taskIsolation.npcDialogue')
+            }}</label
+          >
         </div>
       </section>
       <section class="form-section">

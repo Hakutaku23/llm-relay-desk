@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import {
-  LOCALE_STORAGE_KEY,
-  localeFromBrowser,
-  resolveInitialLocale,
-} from '@/i18n/locale'
+import { LOCALE_STORAGE_KEY, localeFromBrowser, resolveInitialLocale } from '@/i18n/locale'
 
 function storageWith(value: string | null) {
   return {

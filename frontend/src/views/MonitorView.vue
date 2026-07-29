@@ -57,8 +57,12 @@ onMounted(socket.connect)
       </div>
     </header>
     <div class="monitor-preferences">
-      <label class="check"><input v-model="autoSelect" type="checkbox">{{ t('monitor.autoSelect') }}</label>
-      <label class="check"><input v-model="autoScroll" type="checkbox">{{ t('monitor.autoScroll') }}</label>
+      <label class="check"
+        ><input v-model="autoSelect" type="checkbox" />{{ t('monitor.autoSelect') }}</label
+      >
+      <label class="check"
+        ><input v-model="autoScroll" type="checkbox" />{{ t('monitor.autoScroll') }}</label
+      >
     </div>
     <p v-if="error" class="error-text" role="alert">{{ error }}</p>
     <div class="monitor-layout">
@@ -81,7 +85,9 @@ onMounted(socket.connect)
           @copy="copy"
         />
       </main>
-      <main v-else><p>{{ t('monitor.emptyDetail') }}</p></main>
+      <main v-else>
+        <p>{{ t('monitor.emptyDetail') }}</p>
+      </main>
     </div>
   </section>
 </template>

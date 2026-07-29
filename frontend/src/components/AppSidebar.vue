@@ -17,7 +17,9 @@ const { t } = useI18n()
       <RouterLink class="nav-link" to="/settings">{{ t('navigation.settings') }}</RouterLink>
       <RouterLink class="nav-link" to="/api-test">{{ t('navigation.apiTest') }}</RouterLink>
       <RouterLink class="nav-link" to="/prompts">{{ t('navigation.prompts') }}</RouterLink>
-      <RouterLink class="nav-link" to="/task-isolation">{{ t('navigation.taskIsolation') }}</RouterLink>
+      <RouterLink class="nav-link" to="/task-isolation">{{
+        t('navigation.taskIsolation')
+      }}</RouterLink>
       <RouterLink class="nav-link" to="/subtitles">{{ t('navigation.subtitles') }}</RouterLink>
       <RouterLink class="nav-link" to="/debug-logs">{{ t('navigation.debugLogs') }}</RouterLink>
       <RouterLink class="nav-link" to="/monitor">{{ t('navigation.vueMonitor') }}</RouterLink>

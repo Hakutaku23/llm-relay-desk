@@ -260,6 +260,30 @@ def test_auto_protocol_resolution() -> None:
     assert resolve_upstream_protocol({"upstream_protocol": "openai", "upstream_base_url": "http://127.0.0.1:11434"}) == "openai"
 
 
+def test_vllm_native_chat_uses_openai_chat_completions_path(tmp_path: Path) -> None:
+    with stub_server() as upstream:
+        app = make_app(
+            tmp_path,
+            upstream.server_address[1],
+            upstream_protocol="vllm",
+        )
+
+        with TestClient(app) as client:
+            response = client.post(
+                "/api/chat",
+                json={
+                    "model": "stub-model",
+                    "messages": [{"role": "user", "content": "hello"}],
+                    "stream": False,
+                },
+            )
+
+        assert response.status_code == 200
+        paths = [path for path, _payload in StubHandler.received_payloads]
+        assert paths == ["/v1/chat/completions"]
+        assert "/v1/chat" not in paths
+
+
 def test_force_reasoning_is_injected_across_proxy_paths(tmp_path: Path) -> None:
     with stub_server() as upstream:
         app = make_app(tmp_path, upstream.server_address[1], upstream_protocol="openai")
