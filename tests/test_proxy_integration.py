@@ -122,7 +122,11 @@ def make_app(tmp_path: Path, upstream_port: int, upstream_protocol: str = "auto"
 
 def test_openai_and_ollama_streaming_are_preserved(tmp_path: Path) -> None:
     with stub_server() as upstream:
-        app = make_app(tmp_path, upstream.server_address[1])
+        app = make_app(
+            tmp_path,
+            upstream.server_address[1],
+            upstream_protocol="ollama",
+        )
         with TestClient(app) as client:
             openai_response = client.post(
                 "/v1/chat/completions",
@@ -148,7 +152,12 @@ def test_openai_and_ollama_streaming_are_preserved(tmp_path: Path) -> None:
                 },
             )
             assert native_response.status_code == 200
-            assert native_response.content.endswith(b'"done":true}\n')
+            native_lines = [
+                json.loads(line)
+                for line in native_response.content.splitlines()
+                if line.strip()
+            ]
+            assert native_lines[-1]["done"] is True
             native_id = native_response.headers["x-relay-request-id"]
             assert app.state.runtime.monitor.records[native_id]["reasoning"] == "R"
             assert app.state.runtime.monitor.records[native_id]["content"] == "AB"
@@ -255,9 +264,12 @@ def test_nonstream_clients_receive_aggregated_responses_while_monitor_streams(tm
 
 
 def test_auto_protocol_resolution() -> None:
-    assert resolve_upstream_protocol({"upstream_protocol": "auto", "upstream_base_url": "http://127.0.0.1:11435/v1"}) == "ollama"
+    assert resolve_upstream_protocol({"upstream_protocol": "auto", "upstream_base_url": "http://127.0.0.1:11435/v1"}) == "openai"
+    assert resolve_upstream_protocol({"upstream_protocol": "auto", "upstream_base_url": "http://127.0.0.1:11435"}) == "ollama"
     assert resolve_upstream_protocol({"upstream_protocol": "auto", "upstream_base_url": "https://api.deepseek.com"}) == "openai"
     assert resolve_upstream_protocol({"upstream_protocol": "openai", "upstream_base_url": "http://127.0.0.1:11434"}) == "openai"
+    assert resolve_upstream_protocol({"upstream_protocol": "ollama", "upstream_base_url": "https://example.invalid/v1"}) == "ollama"
+    assert resolve_upstream_protocol({"upstream_protocol": "vllm", "upstream_base_url": "http://127.0.0.1:8000/v1"}) == "openai"
 
 
 def test_vllm_native_chat_uses_openai_chat_completions_path(tmp_path: Path) -> None:
@@ -411,7 +423,8 @@ def test_debug_logging_records_outbound_request_and_complete_stream(tmp_path: Pa
         files = list((tmp_path / "data" / "debug_logs").glob("*.json"))
         assert len(files) == 1
         document = json.loads(files[0].read_text(encoding="utf-8"))
-        assert document["format_version"] == 2
+        assert document["format_version"] == 3
+        assert document["relay"]["detected_task_type"] == "unknown"
         assert document["client_request"]["headers"]["authorization"] == "<redacted>"
         assert document["upstream_request"]["headers"]["Authorization"] == "<redacted>"
         assert document["client_request"]["body"]["messages"][0]["content"] == "debug me"

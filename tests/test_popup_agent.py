@@ -6,7 +6,7 @@ from typing import Any
 
 from llm_relay_desk.desktop import window as popup_window
 from llm_relay_desk.runtime import Runtime
-from llm_relay_desk.settings import Settings
+from llm_relay_desk.settings import CONFIG_SCHEMA_VERSION, Settings
 
 
 class FakeRoot:
@@ -211,7 +211,7 @@ def test_runtime_migrates_420_click_through_to_safe_default(tmp_path: Path) -> N
     )
     runtime = Runtime.create(settings)
     config = runtime.config_store.read()
-    assert config["config_schema_version"] == 10
+    assert config["config_schema_version"] == CONFIG_SCHEMA_VERSION
     assert config["native_popup_click_through"] is False
 
 
@@ -244,7 +244,7 @@ def test_runtime_migrates_430_opacity_channels(tmp_path: Path) -> None:
     )
     runtime = Runtime.create(settings)
     config = runtime.config_store.read()
-    assert config["config_schema_version"] == 10
+    assert config["config_schema_version"] == CONFIG_SCHEMA_VERSION
     assert config["native_popup_text_opacity"] == 1.0
     assert config["native_popup_background_opacity"] == 0.66
 

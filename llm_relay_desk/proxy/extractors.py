@@ -164,6 +164,14 @@ def publish_native_object(
         return
 
     # A non-stream Ollama response may omit done in some compatible providers.
+    # Treat it as complete instead of leaving short content buffered in the
+    # request-scoped stream normalizer.
+    if "done" not in value:
+        normalized = normalize_native_object(value)
+        _publish_native_normalized(hub, request_id, normalized)
+        _NORMALIZERS.discard(request_id)
+        return
+
     message = value.get("message")
     has_structured_reasoning = (
         isinstance(message, dict) and bool(extract_reasoning(message))

@@ -35,3 +35,22 @@ def test_native_ndjson_parser_handles_split_chunks() -> None:
     record = hub.records["req_native"]
     assert record["reasoning"] == "t"
     assert record["content"] == "ab"
+
+
+def test_native_ndjson_parser_buffers_partial_json_until_flush() -> None:
+    hub = _started_hub("req_partial")
+    parser = NativeNDJSONParser(hub, "req_partial")
+    parser.feed(b'{"response":"ans')
+    assert hub.records["req_partial"]["content"] == ""
+    parser.feed(b'wer"}')
+    parser.flush()
+    assert hub.records["req_partial"]["content"] == "answer"
+
+
+def test_native_ndjson_parser_flushes_interrupted_stream_content() -> None:
+    hub = _started_hub("req_interrupted")
+    parser = NativeNDJSONParser(hub, "req_interrupted")
+    parser.feed(b'{"response":"answer","done":false}\n')
+    assert hub.records["req_interrupted"]["content"] == ""
+    parser.flush()
+    assert hub.records["req_interrupted"]["content"] == "answer"

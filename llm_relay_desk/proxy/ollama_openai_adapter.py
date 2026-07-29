@@ -639,6 +639,7 @@ async def _collect_sse_as_nonstream_ollama(
         started=started_request,
         tool_calls=state.ollama_tool_calls(),
     )
+    publish_native_object(runtime.monitor, request_id, final)
     if mode == "chat":
         message = final.get("message")
         if not isinstance(message, dict):
@@ -842,6 +843,7 @@ async def _forward_chat_or_generate(
                 started=started_request,
                 tool_calls=state.ollama_tool_calls(),
             )
+            publish_native_object(runtime.monitor, request_id, final)
             yield _json_line(final)
             final_emitted = True
             trace.finish(status_code=upstream_response.status_code)

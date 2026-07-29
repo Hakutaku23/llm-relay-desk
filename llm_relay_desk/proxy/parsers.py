@@ -73,6 +73,9 @@ class NativeNDJSONParser:
         line = bytes(self.buffer).strip()
         self.buffer.clear()
         self._process_line(line)
+        # Interrupted compatible streams may close without a done=true object.
+        # Finalize monitor-only normalization state without altering relay bytes.
+        publish_native_object(self.hub, self.request_id, {"done": True})
 
     def _process_line(self, line: bytes) -> None:
         if not line:
