@@ -32,3 +32,4 @@ frontend/coverage/
 frontend/test-results/
 frontend/playwright-report/
 .agents/
+llm-relay-desk-stress-test/
